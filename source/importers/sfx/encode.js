@@ -1,6 +1,6 @@
 const sampleRate = 44100;
 const channels = 2;
-const quality = 0.5;
+const quality = 1.0;
 export default async function encode(sprites, storage, options) {
   let encoder = new window.OggVorbisEncoder(sampleRate, channels, quality);
 
