@@ -50,6 +50,9 @@ let keys = [
   { key: 'zenith_expert_duoleft_2x', url: 'skins/board/zenith/expert-duoleft.2x.png' },
   { key: 'zenith_expert_duoright', url: 'skins/board/zenith/expert-duoright.png' },
   { key: 'zenith_expert_duoright_2x', url: 'skins/board/zenith/expert-duoright.2x.png' },
+  { key: 'zenith_reversed_2x', url: 'skins/board/zenith/reversed.2x.png' },
+  { key: 'zenith_reversed_duoleft_2x', url: 'skins/board/zenith/reversed-duoleft.2x.png' },
+  { key: 'zenith_reversed_duoright_2x', url: 'skins/board/zenith/reversed-duoright.2x.png' },
 
   { key: 'winter2022board', url: 'skins/board/frosty2022/board.png' },
   { key: 'winter2022queue', url: 'skins/board/frosty2022/queue.png' },

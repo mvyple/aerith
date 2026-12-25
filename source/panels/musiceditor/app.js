@@ -6,10 +6,10 @@ const app = new Vue({
   template: html`
     <div>
       <header>
-        <button class="tab" v-for="itab of tabs" @click="tab = itab">
+        <button class="tab" :class="{ active: tab == itab }" v-for="itab of tabs" @click="tab = itab">
           {{ itab.name }}
         </button>
-        <button @click="save">
+        <button class="save primary" @click="save">
           Save changes
         </button>
         <span style="color: red" v-if="builtinError">Failed to fetch override targets: {{builtinError}}</span>

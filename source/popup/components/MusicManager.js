@@ -15,12 +15,12 @@ export default {
 
       <div class="option-group">
         <option-toggle storageKey="musicEnabled">
-          <span title="Enables custom music">
+          <span>
             Enable custom music
           </span>
         </option-toggle>
         <option-toggle storageKey="musicGraphEnabled" enabledIfKey="musicEnabled">
-          <span title="Enables the music graph">
+          <span>
             Enable music graph
           </span>
         </option-toggle>

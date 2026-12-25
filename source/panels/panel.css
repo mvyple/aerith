@@ -1,0 +1,415 @@
+html {
+  scrollbar-gutter: stable;
+}
+html:has(.split-pane) {
+  scrollbar-gutter: auto;
+}
+body {
+  max-width: none;
+  padding: 4px 7px 22px 22px;
+  background-color: var(--surface);
+  color: var(--on-surface);
+  font: 450 14px/1.45 "Google Sans Flex", "Segoe UI", sans-serif;
+  text-transform: none;
+}
+button, legend, h1, h2 {
+  text-transform: lowercase;
+}
+h1 {
+  display: none;
+}
+h2 {
+  font-size: 16px;
+}
+:root body fieldset {
+  margin-bottom: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background-color: var(--surface-low);
+}
+:root body fieldset legend {
+  padding: 0;
+  font-size: 16px;
+}
+p {
+  margin: 0 0 14px;
+  color: var(--on-surface-variant);
+}
+body > p {
+  margin-top: 0;
+}
+button {
+  margin: 6px 4px 6px 0;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 4px;
+  border-radius: 9999px;
+  background-color: var(--surface-mid);
+}
+.tabs button {
+  flex: 1;
+  margin: 0;
+}
+.tabs button[aria-selected=false] {
+  background-color: transparent;
+  color: var(--on-surface-variant);
+}
+[data-only=tpse] {
+  padding-top: 12px;
+}
+[data-tab=tpse] > [data-only=apse], [data-tab=apse] > [data-only=tpse] {
+  display: none;
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin-bottom: 4px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background-color: var(--surface-mid);
+  cursor: pointer;
+}
+.option:hover {
+  background-color: var(--surface-high);
+}
+.option input {
+  flex: none;
+  margin: 0;
+}
+.option + p, .option + input[type=file] {
+  margin-top: 16px;
+}
+body > br + fieldset {
+  margin-top: 12px;
+}
+code, pre {
+  font-size: 13px;
+}
+code {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background-color: var(--surface-highest);
+}
+
+input:not([type]), input[type=text], input[type=number], select {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background-color: var(--surface-high);
+  color: var(--on-surface);
+  font: inherit;
+}
+input:focus, select:focus {
+  border-color: var(--primary);
+}
+input[type=radio], input[type=range] {
+  accent-color: var(--primary);
+}
+div:has(> input[type=radio]) {
+  position: relative;
+  padding: 4px 0 4px 28px;
+}
+div > input[type=radio] {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  margin: 0;
+}
+body > strong {
+  display: block;
+  margin-bottom: 12px;
+}
+input[type=file] {
+  max-width: 100%;
+  margin: 8px 0;
+  color: var(--on-surface-variant);
+  font: inherit;
+}
+input[type=file]::file-selector-button {
+  min-height: 36px;
+  margin-right: 12px;
+  padding: 6px 16px;
+  border: none;
+  border-radius: 9999px;
+  background-color: var(--tonal);
+  color: var(--on-tonal);
+  font: inherit;
+  font-weight: 500;
+  text-transform: lowercase;
+  cursor: pointer;
+}
+
+.image-containers {
+  flex-wrap: wrap;
+}
+.image-containers > .image-container > .image-box, .preview .image-container {
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.image-containers > .image-container > .image-box > img, .preview img {
+  border: none;
+}
+
+/* texture replacer */
+.replace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+}
+.replace input {
+  margin: 0;
+}
+.previews {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.preview {
+  padding: 12px 16px 16px;
+  border-radius: 12px;
+  background-color: var(--surface-low);
+}
+.preview h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  margin-bottom: 10px;
+}
+.preview h2 button {
+  margin: 0;
+}
+.preview .image-container {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  margin-bottom: 10px;
+}
+
+/* music editor */
+.listeditor, .editor, .tiny, .app, .tool-container {
+  font-family: inherit;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+header .tab:not(.active) {
+  background-color: transparent;
+  color: var(--on-surface-variant);
+}
+header .save {
+  order: 1;
+}
+header span {
+  margin-left: auto;
+}
+.splittable-pane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 16px;
+  width: auto;
+}
+.splittable-pane .listeditor {
+  margin: 0;
+  font-weight: inherit;
+}
+.listeditor > .listelement, .splittable-pane .editor {
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--surface-low);
+}
+.listeditor > .fileuploader {
+  height: auto;
+  border: 2px dashed var(--surface-highest);
+  font-size: 16px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.listeditor > .fileuploader:hover, .listeditor > .fileuploader.draghover {
+  background-color: var(--surface-high);
+}
+.tiny {
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--outline);
+}
+.listeditor > .song {
+  grid-template:
+    "handle name genre actions" auto
+    "handle artist genre actions" auto /
+    auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 2px 14px;
+}
+.listeditor > .song > .handle {
+  color: var(--outline);
+  cursor: grab;
+}
+.listeditor > .song > .name {
+  font-weight: 550;
+}
+.listeditor > .song > .artist {
+  font-size: 13px;
+  color: var(--outline);
+}
+.listeditor > .song > .genre {
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background-color: var(--surface-high);
+  font-size: 13px;
+  text-transform: lowercase;
+}
+.dragsongover {
+  box-shadow: 0 -2px 0 var(--primary);
+}
+.audioeditor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.audioeditor .finish {
+  position: static;
+  align-self: flex-end;
+  min-height: 0;
+  margin-bottom: -4px;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  transform: none;
+}
+.audioeditor .timer {
+  font: inherit !important;
+  font-size: 13px !important;
+  color: var(--outline);
+}
+.audioeditor .control-group {
+  justify-content: center;
+}
+.audioeditor .option-pairs-group {
+  grid-template: none / auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 16px;
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+.audioeditor .option-pairs-group > .option-pair > input:not([type=checkbox]),
+.audioeditor .option-pairs-group > .option-pair > select {
+  width: 100%;
+  padding: 8px 12px;
+  direction: ltr;
+  text-align: left;
+}
+.music-table {
+  display: block;
+  overflow-x: auto;
+}
+.music-table th {
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--outline);
+}
+.music-table input:not([type=checkbox]) {
+  width: 130px;
+}
+
+/* touch controls editor */
+.key-configurator {
+  border: 2px solid var(--surface-highest);
+  border-radius: 12px;
+}
+.key-configurator:fullscreen, .key-configurator-container:fullscreen {
+  background-color: var(--surface);
+}
+.touch-zone {
+  border-color: var(--tonal);
+  background-color: var(--surface-high);
+}
+
+/* map editor */
+.tool.active-tool {
+  border-color: var(--primary);
+}
+
+/* music graph editor */
+body:has(.split-pane) {
+  box-sizing: border-box;
+  height: 100vh;
+  padding: 0;
+}
+.split-pane button {
+  min-height: 26px;
+  padding: 3px 10px;
+  font-size: 13px;
+}
+.split-pane .node-editor input, .split-pane .node-editor select {
+  margin-block: 3px;
+}
+.split-pane .node-editor {
+  box-sizing: border-box;
+  padding: 0 12px;
+}
+.split-pane .node-editor, .split-pane .visual-editor, .split-pane .debugger {
+  border-color: var(--surface-highest);
+  background-color: var(--surface);
+}
+.pane-header {
+  z-index: 1;
+  padding: 6px 0;
+  border-color: var(--surface-highest);
+  background-color: var(--surface);
+}
+.section:not(:last-of-type), .trigger, .trigger:first-child,
+.replay-log, .replay-log .replay-item:not(:last-child) {
+  border-color: var(--surface-highest);
+}
+.visual-editor > .events-per-second,
+.visual-editor .live-node > .live-node-tooltip > .tooltip-inner,
+.help:hover .helptext {
+  border-color: var(--outline);
+  background-color: var(--surface-high);
+  color: var(--on-surface);
+}
+.visual-editor .node {
+  border-color: var(--outline);
+  background-color: var(--surface-high);
+}
+.visual-editor .node.selected {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+.visual-editor .node-anchor {
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+}
+.visual-editor [stroke=black] {
+  stroke: var(--outline);
+}
+.visual-editor [fill=black] {
+  fill: var(--outline);
+}
+.help {
+  border-color: var(--outline);
+}

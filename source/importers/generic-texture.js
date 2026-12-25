@@ -283,6 +283,21 @@ export const KEYS = {
     url: "https://tetr.io/res/skins/board/zenith/expert-duoright.2x.png",
     storagekey: "zenith_expert_duoright_2x",
     filekey: "_zenith_expert_duoright_2x"
+  },
+  ZENITH_REVERSED_2X: {
+    url: "https://tetr.io/res/skins/board/zenith/reversed.2x.png",
+    storagekey: "zenith_reversed_2x",
+    filekey: "_zenith_reversed_2x"
+  },
+  ZENITH_REVERSED_DUOLEFT_2X: {
+    url: "https://tetr.io/res/skins/board/zenith/reversed-duoleft.2x.png",
+    storagekey: "zenith_reversed_duoleft_2x",
+    filekey: "_zenith_reversed_duoleft_2x"
+  },
+  ZENITH_REVERSED_DUORIGHT_2X: {
+    url: "https://tetr.io/res/skins/board/zenith/reversed-duoright.2x.png",
+    storagekey: "zenith_reversed_duoright_2x",
+    filekey: "_zenith_reversed_duoright_2x"
   }
 };
 

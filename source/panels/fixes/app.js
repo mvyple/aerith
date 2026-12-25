@@ -5,7 +5,7 @@ const html = arg => arg.join('');
 let app = new Vue({
   template: html`
     <div>
-      <h1>TETR.IO PLUS quick fixes</h1>
+      <h1>Aerith quick fixes</h1>
       <div v-if="status">{{ status }}</div>
 
       <fieldset>

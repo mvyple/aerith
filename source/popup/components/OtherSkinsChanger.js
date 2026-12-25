@@ -30,10 +30,9 @@ export default {
     })
   }),
   async mounted() {
-    for (let entry of this.loaded_skins) {
-      let values = await browser.storage.local.get(entry.key);
+    let values = await browser.storage.local.get(this.loaded_skins.map(entry => entry.key));
+    for (let entry of this.loaded_skins)
       entry.exists = !!values[entry.key];
-    }
   },
   methods: {
     previewClass(skin) {

@@ -23,7 +23,7 @@ musicGraph(graph => {
     div.style.fontFamily = 'monospace';
     div.id = 'tetrio-plus-music-graph-debug';
     div.innerHTML = `
-      TETR.IO PLUS music graph debug<br>
+      Aerith music graph debug<br>
       <div id="tetrio_plus_music_graph_disabled">
         Music graph debugger disabled via API
       </div>

@@ -8,7 +8,6 @@
     const electron = require('electron');
     const path = require('path');
     const fs = require('fs');
-    const https = require('https');
     const os = require('os');
 
     // Only necessary in render process
@@ -29,9 +28,10 @@
 
     // provided by tetrio desktop
     const Store = require('electron-store');
-    const keystore = new Store({
+    const profiles = require('./aerith-profiles.js');
+    const keystoreFor = key => new Store({
       name: 'key-index',
-      cwd: 'tetrioplus',
+      cwd: profiles.folderFor(key),
       defaults: { keys: [] }
     });
 
@@ -79,15 +79,41 @@
             electron.ipcRenderer.removeListener(channel, handler);
         });
       });
+      if (window != window.top)
+        window.addEventListener('pagehide', () => port.disconnect());
       return port;
     }
 
     const browser = {
       electron: true,
+      aerith: {
+        ...require('./aerith-net.js'),
+        profiles,
+        findUpdate: () => electron.ipcRenderer.invoke('aerith-find-update'),
+        async installUpdate(onStatus) {
+          let listener = (evt, status) => onStatus(status);
+          electron.ipcRenderer.on('aerith-update-status', listener);
+          try {
+            await electron.ipcRenderer.invoke('aerith-install-update');
+          } finally {
+            electron.ipcRenderer.removeListener('aerith-update-status', listener);
+          }
+        },
+        async readPlusData() {
+          let dir = path.join(electron.app.getPath('userData'), 'tetrioplus');
+          if (!fs.existsSync(dir)) return null;
+          let data = {};
+          for (let file of fs.readdirSync(dir)) {
+            let match = /^tpkey-(.+)\.json$/.exec(file);
+            if (match) data[match[1]] = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')).value;
+          }
+          return data;
+        }
+      },
       management: {
         async uninstallSelf() {
-          if (!confirm(
-            "Are you sure you want to uninstall TETR.IO PLUS? " +
+          if (!await confirm(
+            "Are you sure you want to uninstall Aerith? " +
             "The application will quit after uninstalling."
           )) throw new Error('Uninstall cancelled');
           electron.ipcRenderer.send('tetrio-plus-cmd', 'uninstall');
@@ -145,11 +171,14 @@
             'tetrio-plus-open-browser-window',
             { url, width, height }
           );
+        },
+        electronOnOpenPanel(callback) {
+          electron.ipcRenderer.on('tetrio-plus-open-panel', (evt, panel) => callback(panel));
         }
       },
       tabs: {
         create({ url, active }) {
-          browser.windows.create({ type: null, url, width: 800, height: 800 });
+          browser.windows.create({ type: null, url, width: 1600, height: 800 });
         },
         openExternal(url) {
           console.log('Opening', url, 'externally');
@@ -162,6 +191,9 @@
         },
         electronClearPack() {
           require('electron').ipcRenderer.send('tetrio-plus-cmd', 'reset location');
+        },
+        electronReloadGame() {
+          require('electron').ipcRenderer.send('tetrio-plus-cmd', 'super force reload');
         }
       },
       storage: {
@@ -175,7 +207,7 @@
                 throw new Error("Invalid key: " + key);
               values[key] = new Store({
                 name: 'tpkey-' + key,
-                cwd: 'tetrioplus'
+                cwd: profiles.folderFor(key)
               }).get('value');
             }
 
@@ -189,6 +221,7 @@
               if (!(/^[A-Za-z0-9\-_]+$/.test(key)))
                 throw new Error("Invalid key: " + key);
 
+              let keystore = keystoreFor(key);
               let keys = keystore.get('keys');
               if (keys.indexOf(key) == -1)
                 keys.push(key);
@@ -196,7 +229,7 @@
 
               new Store({
                 name: 'tpkey-' + key,
-                cwd: 'tetrioplus'
+                cwd: profiles.folderFor(key)
               }).set({ value: value ?? null });
             }
           },
@@ -206,12 +239,13 @@
               if (!(/^[A-Za-z0-9\-_]+$/.test(key)))
                 throw new Error("Invalid key: " + key);
 
+              let keystore = keystoreFor(key);
               let keys = keystore.get('keys');
               if (keys.indexOf(key) !== -1)
                 keys.splice(keys.indexOf(key), 1);
               keystore.set({ keys });
 
-              let {path} = new Store({ name: 'tpkey-'+key, cwd: 'tetrioplus' });
+              let {path} = new Store({ name: 'tpkey-'+key, cwd: profiles.folderFor(key) });
               try {
                 await promisify(fs.unlink)(path);
               } catch(ex) {
@@ -220,7 +254,9 @@
             }
           },
           async clear() {
-            await browser.storage.local.remove(keystore.get('keys'));
+            let shared = keystoreFor(profiles.SHARED_KEYS[0]).get('keys')
+              .filter(key => profiles.SHARED_KEYS.includes(key));
+            await browser.storage.local.remove([...profiles.keys(), ...shared]);
           }
         }
       },
@@ -253,22 +289,8 @@
       window.openInBrowser = href => {
         electron.shell.openExternal(href);
       }
-      window.fetchGitlabReleasesJson = async function() {
-        const url = 'https://gitlab.com/UniQMG/tetrio-plus/-/releases.json';
-        let text = await new Promise((res, rej) => https.get(url, response => {
-          const chunks = [];
-          response.on('data', chunk => chunks.push(chunk));
-          response.on('end', () => {
-            if (response.statusCode != 200) {
-              rej('Unexpected status code: ' + response.statusCode);
-              return;
-            }
-            res(chunks.join(''));
-          });
-          response.on('error', err => rej(err));
-        }));
-        return JSON.parse(text);
-      }
+      if (window.location.protocol == 'tetrio-plus-internal:')
+        require('./panel-dialogs.js')();
       console.log("set up window", window);
     }
   }

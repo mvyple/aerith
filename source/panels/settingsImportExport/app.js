@@ -2,6 +2,7 @@ import '../../shared/drop-handler.js';
 import /* non es6 */ '../../shared/migrate.js';
 import importer from '../../importers/import.js';
 import readfiles from '../../shared/filehelper.js';
+import { exportSetup, isSetup, openSetup } from '../../library/setup.js';
 import { tpsecore, registerListener, registerTPSEImportEventHandler, setExternalTPSEHandler } from '../../lib/tpsecore.js';
 window.tpsecore_debug = tpsecore;
 
@@ -100,6 +101,11 @@ setExternalTPSEHandler(
     document.body.appendChild(status);
 
     try {
+      if (isSetup(evt.target.files[0])) {
+        await openSetup(evt.target.files[0]);
+        return;
+      }
+
       let data = null;
       if (evt.target.files[0].name.endsWith('tpsez')) {
         status.innerText = 'working on import: load tpsez...';
@@ -151,9 +157,7 @@ setExternalTPSEHandler(
     let elems = document.getElementsByClassName('export-toggle');
     for (let elem of elems) {
       if (elem.checked) {
-        for (let key of elem.getAttribute('data-export').split(',')) {
-          await exportKey(key);
-        }
+        await Promise.all(elem.getAttribute('data-export').split(',').map(exportKey));
       }
     }
 
@@ -243,8 +247,42 @@ setExternalTPSEHandler(
   });
 
 
+  let exportSettings = document.getElementById('export-settings');
+  let exportTabs = exportSettings.querySelectorAll('[role=tab]');
+  for (let tab of exportTabs) {
+    tab.addEventListener('click', () => {
+      exportSettings.dataset.tab = tab.dataset.tab;
+      for (let other of exportTabs)
+        other.setAttribute('aria-selected', other == tab);
+    });
+  }
+  document.getElementById('export-apse').addEventListener('click', async evt => {
+    let status = document.createElement('div');
+    status.innerText = 'working on export...';
+    document.body.appendChild(status);
+    try {
+      let toggles = [...document.querySelectorAll('.export-toggle, .apse-toggle')];
+      let misc = document.getElementById('export-misc');
+      let isIncluded = key => {
+        let listed = key.replace(/^background-.+/, 'backgrounds').replace(/^song-.+/, 'music');
+        let toggle = toggles.find(({ dataset }) =>
+          `${dataset.export},${dataset.apseExport}`.split(',').includes(listed)
+        ) || misc;
+        return toggle.checked;
+      };
+      let { name } = browser.aerith.profiles.list().find(profile => profile.active);
+      offerDownload(name.replace(/[\\/:*?"<>|]+/g, '_') + '.apse', await exportSetup(name, isIncluded));
+    } catch(ex) {
+      alert(ex.toString());
+      console.error(ex);
+    } finally {
+      status.remove();
+    }
+  });
+
+
   document.getElementById('clearData').addEventListener('click', async () => {
-    if (confirm('Are you sure you want to clear all your TETR.IO PLUS data?')) {
+    if (await confirm('Are you sure you want to clear all your Aerith data?')) {
       await browser.storage.local.clear();
       await migrate(browser.storage.local);
       alert('Data cleared');
@@ -260,7 +298,11 @@ setExternalTPSEHandler(
     let start = Date.now();
     
     try {
-      if (useExperimental) {
+      let setup = [...evt.target.files].find(isSetup);
+      if (setup) {
+        await openSetup(setup);
+        status.innerText = "";
+      } else if (useExperimental) {
         await tpsecoreImport(evt.target);
         status.innerText = "";
       } else {

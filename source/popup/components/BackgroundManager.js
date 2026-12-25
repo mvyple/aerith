@@ -29,7 +29,7 @@ export default {
         </option-toggle>
 
         <option-toggle storageKey="animatedBgEnabled" enabledIfKey="bgEnabled">
-          <span title="Enables the custom animated background">
+          <span>
             Enable animated background
           </span>
           <option-toggle inline storageKey="animatedBgEnabled" mode="show">
@@ -40,7 +40,7 @@ export default {
                   'Custom animated backgrounds are implemented differently from ' +
                   'regular backgrounds, and you can\\'t have more than one at a time. ' +
                   'Animated backgrounds are incompatible with normal backgrounds, ' +
-                  'and TETR.IO PLUS custom backgrounds will not load while an ' +
+                  'and Aerith custom backgrounds will not load while an ' +
                   'animated background is enabled.'
                 )"
               >⚠️</span>

@@ -44,7 +44,7 @@ function multi(...keys) {
     return !!findOrder(files);
   }
   async function load(files, storage) {
-    findOrder(files).forEach((file, i) => subloaders[i].load([file], storage))
+    await Promise.all(findOrder(files).map((file, i) => subloaders[i].load([file], storage)));
   }
   return { test, load };
 }

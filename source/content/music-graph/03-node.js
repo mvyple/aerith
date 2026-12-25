@@ -448,7 +448,7 @@ musicGraph(musicGraph => {
             }
             if (nodes.length >= musicGraphNodeLimit) {
               throw new Error(
-                "[TETR.IO PLUS] Music graph: Too many nodes (" + nodes.length +
+                "[Aerith] Music graph: Too many nodes (" + nodes.length +
                 "), aborting fork. You can raise this limit in the Music " +
                 "Graph's global config."
               );

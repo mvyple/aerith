@@ -7,25 +7,57 @@ import MusicManager from './components/MusicManager.js';
 import BackgroundManager from './components/BackgroundManager.js';
 import UrlPackLoader from './components/URLPackLoader.js';
 import StyleEditor from './components/StyleEditor.js';
+import Icon from './components/Icon.js';
+import PopupHost from './components/PopupHost.js';
+import ProfileManager from './components/ProfileManager.js';
+import SkinLibrary from './components/SkinLibrary.js';
+import { getInstalled, importPlusData, isOutdated } from '../library/install.js';
+import { switchTo } from '../library/profiles.js';
 import '../shared/drop-handler.js';
 
 const html = arg => arg.join(''); // NOOP, for editor integration.
 
+const TABS = ['skins', 'sounds', 'backgrounds', 'features', 'settings', 'profiles', 'library'];
+
 const app = new Vue({
   template: html`
     <div id="app">
-      <h1>
-        TETR.IO PLUS
-        <span class="version">
-          v{{version}}<span v-if="commit" style="margin-left: 3px">({{ commit }})</span> | <a
-            class="wiki"
-            href="https://gitlab.com/UniQMG/tetrio-plus/wikis"
-            @click="openSource($event)"
-          >Wiki</a>
-          <span v-if="debugMode">| Developer mode</span>
-        </span>
-      </h1>
-      <p class="tagline">Unofficial TETR.IO Customization Tool</p>
+      <nav class="rail">
+        <h1>Aerith</h1>
+        <button v-for="name of tabs" :key="name" :class="{ active: tab == name }" @click="tab = name">
+          <icon :name="name" :filled="tab == name" />
+          {{ name }}
+        </button>
+        <footer>
+          <button v-if="isElectron" @click="reloadGame" title="Changes show up in TETR.IO after reloading it (ctrl-F5)">
+            <icon name="reload" />
+            Reload game
+          </button>
+          <div class="version">
+            <div>Aerith v{{ aerithVersion }}<span v-if="commit"> ({{ commit }})</span></div>
+            <div>TETR.IO PLUS v{{ version }} ({{ plusCommit }})</div>
+            <div>TETR.IO PLUS by <span class="author">UniQMG</span></div>
+            <a href="https://gitlab.com/UniQMG/tetrio-plus/wikis" @click="openSource($event)">Wiki</a>
+            <a href="https://github.com/mvyple/aerith" @click="openSource($event)">Source code</a>
+            <span v-if="debugMode">Developer mode</span>
+          </div>
+        </footer>
+      </nav>
+
+      <main :class="tab">
+      <div class="library-notice sticky" v-if="needsReload" role="status">
+        Reload the game to see your changes.
+        <button class="primary" @click="reloadGame">Reload game</button>
+      </div>
+      <skin-library
+        ref="library"
+        :key="'library-' + switches"
+        v-if="libraryOpened"
+        v-show="tab == 'library'"
+        @busy="onLibraryBusy"
+        @changed="needsReload = true"
+      />
+      <profile-manager v-if="tab == 'profiles'" :library-busy="libraryBusy" @switch-profile="switchProfile" />
 
       <fieldset class="section" v-if="isMobileExtensionPopup">
         <legend>Firefox mobile</legend>
@@ -36,19 +68,11 @@ const app = new Vue({
 
       <option-toggle storageKey="tetrioPlusEnabled" mode="hide">
         <fieldset class="section">
-          <legend>TETR.IO PLUS disabled</legend>
-          TETR.IO PLUS is disabled.<br>
-          Enable it in the 'management' section below.
+          <legend>Aerith disabled</legend>
+          Aerith is disabled.<br>
+          Enable it in the 'management' section of the settings tab.
         </fieldset>
       </option-toggle>
-
-      <!-- Update check result -->
-      <template v-if="updateHref">
-        <a href="#" @click.prevent="openInBrowser(updateHref)">
-          {{ updateStatus }}
-        </a>
-      </template>
-      <template v-else>{{ updateStatus }}</template>
 
       <!-- Main customization entries -->
       <option-toggle storageKey="tetrioPlusEnabled" mode="show">
@@ -66,27 +90,27 @@ const app = new Vue({
           </div>
         </fieldset>
 
-        <fieldset class="section">
+        <fieldset class="section" v-if="tab == 'skins'">
           <legend>Block skins</legend>
           <skin-changer />
         </fieldset>
-        <fieldset class="section">
+        <fieldset class="section" v-if="tab == 'skins'">
           <legend>Other skins</legend>
           <other-skins-changer />
         </fieldset>
-        <fieldset class="section">
+        <fieldset class="section" v-if="tab == 'sounds'">
           <legend>Sound effects</legend>
           <sfx-manager />
         </fieldset>
-        <fieldset class="section">
+        <fieldset class="section" v-if="tab == 'sounds'">
           <legend>Music</legend>
           <music-manager />
         </fieldset>
-        <fieldset class="section">
+        <fieldset class="section" v-if="tab == 'backgrounds'">
           <legend>Backgrounds</legend>
           <background-manager />
         </fieldset>
-        <fieldset class="section">
+        <fieldset class="section" v-if="tab == 'features'">
           <legend>Custom features</legend>
           <option-toggle storageKey="enableAllSongTweaker">
             <span :title="(
@@ -148,7 +172,7 @@ const app = new Vue({
             </option-toggle>
           </div>
         </fieldset>
-        <fieldset class="section">
+        <fieldset class="section" v-if="tab == 'settings'">
           <legend>Miscellaneous</legend>
           <div class="option-group">
             <url-pack-loader />
@@ -183,7 +207,7 @@ const app = new Vue({
               <span :title="(
                 'Hides this window on startup. You can press ctrl-t to reopen it.'
               )">
-                Hide TETR.IO PLUS window on startup
+                Hide Aerith window on startup
               </span>
             </option-toggle>
 
@@ -198,7 +222,7 @@ const app = new Vue({
             </option-toggle>
 
             <option-toggle storageKey="disableSuppressExitPrompt" v-if="isElectron">
-              <span title="TETR.IO PLUS by default disables the 'EXIT TETR.IO?' prompt. This option re-enables it.">
+              <span title="Aerith by default disables the 'EXIT TETR.IO?' prompt. This option re-enables it.">
                 Disable suppression of exit prompt
               </span>
             </option-toggle>
@@ -211,7 +235,7 @@ const app = new Vue({
 
             <div v-if="isElectron">
               <option-toggle storageKey="enableUpdateCheck" @changed="updateCheck()">
-                <span title="Notifies you if an update is available">
+                <span title="Tells you when a new version of Aerith is out">
                   Enable update check
                 </span>
               </option-toggle>
@@ -240,22 +264,19 @@ const app = new Vue({
       </option-toggle>
 
 
-      <fieldset class="section">
+      <fieldset class="section" v-if="tab == 'settings'">
         <legend>Management</legend>
         <div class="option-group">
           <option-toggle storageKey="tetrioPlusEnabled">
             <span :title="(
               'Toggles ALL FEATURES (that use request rewriting or injected scripts' +
               ', at least) on or off. Great for troubleshooting, but this is NOT ' +
-              'AS GOOD AS UNINSTALLING TETR.IO PLUS.'
+              'AS GOOD AS UNINSTALLING AERITH.'
             )">
-              TETR.IO PLUS enabled
+              Aerith enabled
             </span>
           </option-toggle>
           <theme-manager v-if="!isElectron" />
-          <div v-if="isElectron && showUninstallerButton">
-            <button @click="uninstall">Uninstall TETR.IO PLUS</button>
-          </div>
           <div class="control-group">
             <button @click="openSettingsIO()" title="Opens the settings manager">
               Manage data / import TPSE
@@ -266,11 +287,17 @@ const app = new Vue({
             <button @click="openTemplates()" title="Opens the template list">
               Templates
             </button>
+            <button @click="importFromPlus()" v-if="isElectron" title="Copies your skins, sounds and settings over from TETR.IO PLUS">
+              Import from TETR.IO PLUS
+            </button>
+            <button class="danger" @click="uninstall" v-if="isElectron && showUninstallerButton">
+              Uninstall
+            </button>
           </div>
         </div>
       </fieldset>
 
-      <fieldset class="section" v-if="isElectron">
+      <fieldset class="section" v-if="isElectron && tab == 'settings'">
         <legend>Tweaks</legend>
         <div class="option-group">
           <option-toggle storageKey="windowTitleStatus" v-if="isElectron">
@@ -280,14 +307,25 @@ const app = new Vue({
           </option-toggle>
         </div>
       </fieldset>
-
-      <!-- Footer -->
-      <fieldset class="section legendless">
-        <strong>Hard refresh (<kbd>ctrl-F5</kbd>) TETR.IO after making changes.</strong><br>
-        <a href="https://gitlab.com/UniQMG/tetrio-plus" @click="openSource($event)">
-          Source code and readme
-        </a>
-      </fieldset>
+      </main>
+      <div class="notices">
+      <div class="update-notice" v-if="update" role="status">
+        <icon name="notice" filled />
+        <span>{{ updateStatus || 'Aerith ' + update.version + ' is out' }}</span>
+        <template v-if="!updateStatus">
+          <button @click="installUpdate">Update</button>
+          <button class="dismiss" aria-label="Dismiss" @click="update = null"><icon name="close" /></button>
+        </template>
+      </div>
+      <div class="update-notice" v-if="outdated.length" role="status">
+        <icon name="notice" filled />
+        <span v-if="outdated.length == 1">{{ outdated[0] }} needs an update</span>
+        <span v-else>{{ outdated.length }} things you installed need an update</span>
+        <button @click="showOutdated">Show</button>
+        <button class="dismiss" aria-label="Dismiss" @click="outdated = []"><icon name="close" /></button>
+      </div>
+      </div>
+      <popup-host v-if="isElectron" @closed="refreshTab" @switch-profile="switchProfile" />
     </div>
   `,
   components: {
@@ -299,11 +337,22 @@ const app = new Vue({
     SfxManager,
     MusicManager,
     BackgroundManager,
-    StyleEditor
+    StyleEditor,
+    Icon,
+    PopupHost,
+    ProfileManager,
+    SkinLibrary
   },
   data: {
+    tabs: TABS,
+    tab: TABS.includes(window.name) ? window.name : 'skins',
+    libraryOpened: false,
+    libraryBusy: false,
+    needsReload: false,
+    switches: 0,
+    outdated: [],
+    update: null,
     updateStatus: null,
-    updateHref: null,
     debugMode: false,
     contentPack: null,
     allowURLPackLoader: null,
@@ -311,12 +360,27 @@ const app = new Vue({
     isMobileExtensionPopup: false,
     commit: null
   },
+  watch: {
+    tab: {
+      immediate: true,
+      handler(tab) {
+        window.name = tab;
+        if (tab == 'library') this.libraryOpened = true;
+      }
+    }
+  },
   computed: {
     isElectron() {
       return !!browser.electron;
     },
     showUninstallerButton() {
       return this.isElectron && browser.runtime.getManifest().browser_specific_settings.desktop_client.show_uninstaller_button;
+    },
+    aerithVersion() {
+      return browser.runtime.getManifest().aerith_version;
+    },
+    plusCommit() {
+      return browser.runtime.getManifest().tetrio_plus_commit;
     },
     version() {
       return browser.runtime.getManifest().version;
@@ -345,10 +409,8 @@ const app = new Vue({
         .then(text => text.split('\n').filter(line => !line.startsWith('#')).join('').trim())
         .catch(ex => null)
     }
-    const release_commit = await fetchCommitFile('release-commit');
-    const previous_commit = await fetchCommitFile('ci-commit-previous');
-    const override = await fetchCommitFile('override-commit');
-    this.commit = override || ((release_commit != previous_commit) ? await fetchCommitFile('ci-commit') : null);
+    const commit = await fetchCommitFile('ci-commit');
+    this.commit = commit == this.plusCommit ? null : commit;
 
     let str = '';
     window.addEventListener('keydown', evt => {
@@ -385,6 +447,7 @@ const app = new Vue({
       // This is never called on firefox.
       let foo = browser.tabs;
       foo.electronOnMainNavigate(url => {
+        this.needsReload = false;
         this.refreshContentPackInfo();
         let match = /\?useContentPack=([^&]+)/.exec(url);
         if (!match) {
@@ -395,8 +458,49 @@ const app = new Vue({
       })
     }
     this.updateCheck();
+    if (this.isElectron) this.checkInstalled();
   },
   methods: {
+    async refreshTab() {
+      let tab = this.tab;
+      this.tab = null;
+      await this.$nextTick();
+      this.tab = tab;
+    },
+    async checkInstalled() {
+      try {
+        let installed = Object.values(await getInstalled());
+        let library = installed.length ? await browser.aerith.fetchIndex() : [];
+        this.outdated = installed.filter(entry => isOutdated(entry, library)).map(entry => entry.name);
+      } catch(ex) {
+        console.warn('Failed to check for library updates', ex);
+      }
+    },
+    async showOutdated() {
+      this.tab = 'library';
+      await this.$nextTick();
+      this.$refs.library.filter = 'installed';
+      this.$refs.library.load();
+    },
+    onLibraryBusy(busy) {
+      this.libraryBusy = busy;
+      if (!busy && this.outdated.length) this.checkInstalled();
+    },
+    async switchProfile(id) {
+      if (this.libraryBusy) {
+        alert('Something is still being installed from the library. Switch in the profiles tab once it\'s done.');
+        return;
+      }
+      await switchTo(id);
+      this.needsReload = true;
+      this.switches++;
+      this.checkInstalled();
+      await this.refreshTab();
+    },
+    reloadGame() {
+      this.needsReload = false;
+      browser.tabs.electronReloadGame();
+    },
     async isMobileBrowser() {
       let { name } = await browser.runtime.getBrowserInfo();
       return name == 'Fennec';
@@ -462,6 +566,25 @@ const app = new Vue({
     async openTemplates() {
       await this.openPanel('source/panels/templates/index.html', 600, 170);
     },
+    async importFromPlus() {
+      try {
+        let data = await browser.aerith.readPlusData();
+        if (!data || !Object.keys(data).length) {
+          alert('No TETR.IO PLUS data found on this PC.');
+          return;
+        }
+        if (!await confirm(
+          'Copy your skins, sounds and settings over from TETR.IO PLUS? ' +
+          'They\'ll replace the ones you have in Aerith. TETR.IO PLUS itself isn\'t changed.'
+        )) return;
+        await importPlusData(data);
+        await alert('Imported from TETR.IO PLUS. Hard refresh (ctrl-F5) TETR.IO to see it.');
+        window.location.reload();
+      } catch(ex) {
+        console.error(ex);
+        alert('Failed to import from TETR.IO PLUS: ' + ex);
+      }
+    },
     openTouchEditor() {
       browser.tabs.create({
         url: browser.extension.getURL(
@@ -490,41 +613,29 @@ const app = new Vue({
       });
     },
     async updateCheck() {
-      let res = await browser.storage.local.get('enableUpdateCheck');
-      if (!res.enableUpdateCheck) {
-        this.updateStatus = null;
-        this.updateHref = null;
-        return;
+      if (!this.isElectron) return;
+      let { enableUpdateCheck } = await browser.storage.local.get('enableUpdateCheck');
+      if (enableUpdateCheck == null) {
+        enableUpdateCheck = true;
+        await browser.storage.local.set({ enableUpdateCheck });
       }
-      this.updateStatus = 'Checking for updates...';
-      this.updateHref = null;
-
-      function compare(version, target) {
-        version = version.split('.').map(n => +n);
-        target = target.split('.').map(n => +n);
-        for (let i = 0; i < 3; i++) {
-          if (version[i] > target[i]) return 1;
-          if (version[i] < target[i]) return -1;
-        }
-        return 0;
-      }
-
       try {
-        const latest = await window.fetchGitlabReleasesJson();
-        const regex = /^electron-v(\d+\.\d+\.\d+)-tetrio-v\d+$/;
-
-        const target = regex.exec(latest[0].tag)[1];
-        const version = this.version;
-        if (compare(version, target) == -1) {
-          this.updateStatus = 'Update available: ' + target;
-          const baseUrl = 'https://gitlab.com/UniQMG/tetrio-plus/-/releases';
-          this.updateHref = `${baseUrl}/${latest[0].tag}`;
-        } else {
-          this.updateStatus = 'Using latest version';
-        }
+        this.update = enableUpdateCheck ? await browser.aerith.findUpdate() : null;
       } catch(ex) {
-        this.updateStatus = 'Failed to check for updates';
-        console.error('Failed to check for updates:', ex);
+        console.warn('Failed to check for updates', ex);
+      }
+    },
+    async installUpdate() {
+      let { version, notes } = this.update;
+      let text = [`Update to Aerith ${version}? This restarts the game.`, notes.trim().slice(0, 1500)];
+      if (!await confirm(text.filter(part => part).join('\n\n'))) return;
+      try {
+        this.updateStatus = 'Downloading…';
+        await browser.aerith.installUpdate(status => { this.updateStatus = status; });
+      } catch(ex) {
+        console.error(ex);
+        this.updateStatus = null;
+        alert('The update failed: ' + ex.message.replace(/^.*?Error: /, ''));
       }
     }
   }

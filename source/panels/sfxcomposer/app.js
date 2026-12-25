@@ -1,4 +1,5 @@
 import importer from '../../importers/import.js';
+import AudioPlayer from '../../popup/components/AudioPlayer.js';
 const html = arg => arg.join(''); // NOOP, for editor integration.
 
 const app = new Vue({
@@ -30,7 +31,7 @@ const app = new Vue({
           This may freeze your browser for a bit.
           <div v-if="encodeResult">
             Encode completed. Result:<br>
-            <audio :src="encodeResult" controls></audio>
+            <audio-player :src="encodeResult" />
           </div>
         </fieldset>
         <fieldset>
@@ -83,7 +84,7 @@ const app = new Vue({
         <legend>TPSE files</legend>
         You can import <code>.tpse</code> files through the
         <code>Manage data/Import TPSE</code> submenu accessible from the main
-        TETR.IO PLUS menu.
+        Aerith menu.
         The sfx editor is only for creating sound packs from unpacked audio
         files (<code>.wav</code>, <code>.ogg</code>, etc.)
       </fieldset>
@@ -109,6 +110,7 @@ const app = new Vue({
       </fieldset>
     </div>
   `,
+  components: { AudioPlayer },
   data: {
     error: null,
 
@@ -163,9 +165,9 @@ const app = new Vue({
       let message = 'Please confirm that you\'re ready to overwrite your current configuration.';
       if (!this.loadedCurrent)
         message += '\n⚠ You have not loaded your current sound effects. This will wipe out any existing configuration you have.';
-      if (!confirm(message)) return;
+      if (!await confirm(message)) return;
       if (!this.sprites.some(sprite => sprite.source == 'modified'))
-        if (!confirm('Are you absolutely sure? No sounds have been modified!'))
+        if (!await confirm('Are you absolutely sure? No sounds have been modified!'))
           return;
 
 

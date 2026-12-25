@@ -4,7 +4,7 @@
   Not used on firefox
 */
 
-const { app, BrowserWindow, protocol, ipcMain, dialog, webContents } = require('electron');
+const { app, BrowserWindow, protocol, ipcMain, dialog, webContents, shell } = require('electron');
 const crypto = require('crypto');
 const https = require('https');
 const path = require('path');
@@ -18,12 +18,14 @@ let markTetrioPlusReady = null;
 const tetrioPlusReady = new Promise(res => markTetrioPlusReady = res);
 
 const Store = require('electron-store');
+const profiles = require('./aerith-profiles.js');
+const { findUpdate, installUpdate } = require('./aerith-update.js');
 function storeGet(key) {
   if (!(/^[A-Za-z0-9\-_]+$/.test(key)))
     throw new Error("Invalid key: " + key);
   let val = new Store({
     name: 'tpkey-'+key,
-    cwd: 'tetrioplus'
+    cwd: profiles.folderFor(key)
   }).get('value');
   return val;
 }
@@ -120,23 +122,38 @@ for (let arg of process.argv)
   if (arg.startsWith('tetrio://'))
     handleWindowOpen(arg);
 
+function openExternal(url) {
+  if (/^https?:/.test(url)) shell.openExternal(url);
+}
+
 let tpWindow = null;
 async function createTetrioPlusWindow() {
   if (tpWindow) return;
   tpWindow = new BrowserWindow({
-    width: 432,
-    height: 600,
+    width: 1240,
+    height: 760,
+    autoHideMenuBar: true,
     webPreferences: {
       // needed to allow access to node APIs like `fs`
       sandbox: false,
       // this is the default, but it doesn't hurt to specify
       nodeIntegration: false,
+      nodeIntegrationInSubFrames: true,
       // needed for `electron-browser-polyfill` to set `window.browser`
       contextIsolation: false,
       preload: path.join(app.getAppPath(), 'tetrioplus/source/electron/electron-browser-polyfill.js')
     }
   });
   tpWindow.loadURL(`tetrio-plus-internal://source/popup/index.html`);
+  tpWindow.webContents.on('will-frame-navigate', evt => {
+    if (evt.url.startsWith('tetrio-plus-internal://')) return;
+    evt.preventDefault();
+    openExternal(evt.url);
+  });
+  tpWindow.webContents.setWindowOpenHandler(({ url }) => {
+    openExternal(url);
+    return { action: 'deny' };
+  });
   greenlog("TETR.IO PLUS window opened");
   setupWindowIpcChannelBroadcasting(tpWindow);
   tpWindow.on('closed', () => {
@@ -166,6 +183,11 @@ function showError(title, ...lines) {
     message: lines.join('\n')
   });
 }
+
+ipcMain.handle('aerith-find-update', () => findUpdate());
+ipcMain.handle('aerith-install-update', evt => (
+  installUpdate(status => evt.sender.send('aerith-update-status', status))
+));
 
 // Discord Rich Presence
 ipcMain.on('presence', async (e, arg) => {
@@ -222,7 +244,8 @@ function ipcBroadcast(excludeId, channel, ...args) {
   tplogger('ipc', 'verbose', `ipc broadcast`, channel, ...args);
   for (let window of windows) {
     if (excludeId == window.id) continue;
-    window.send(channel, ...args);
+    for (let frame of window.mainFrame.framesInSubtree)
+      frame.send(channel, ...args);
   }
 }
 
@@ -301,7 +324,7 @@ ipcMain.on('tetrio-plus-cmd', async (evt, arg, arg2) => {
       } catch(ex) {
         dialog.showMessageBoxSync(null, {
           type: 'error',
-          title: 'Uninstall TETR.IO PLUS',
+          title: 'Uninstall Aerith',
           message: ex.toString()
         });
         greenlog("Uninstall error:", ex);
@@ -314,23 +337,11 @@ ipcMain.on('tetrio-plus-cmd', async (evt, arg, arg2) => {
 
     case 'tetrio-plus-open-browser-window':
       tplogger('ipc', 'log', 'Open browser window: ' + JSON.stringify(arg2));
-      let panel = new BrowserWindow({
-        width: arg2.width,
-        height: arg2.height,
-        webPreferences: {
-          // needed to allow access to node APIs like `fs` for the electron browser polyfill
-          sandbox: false,
-          nodeIntegration: false,
-          // needed for `electron-browser-polyfill` to set `window.browser`
-          contextIsolation: false,
-          preload: path.join(__dirname, 'electron-browser-polyfill.js')
-        }
-      });
-      setupWindowIpcChannelBroadcasting(panel);
-      panel.loadURL(arg2.url);
-      panel.on('closed', () => {
-        if (tpWindow) tpWindow.reload();
-      });
+      await createTetrioPlusWindow();
+      if (tpWindow.webContents.isLoading())
+        await new Promise(res => tpWindow.webContents.once('did-finish-load', res));
+      tpWindow.webContents.send('tetrio-plus-open-panel', arg2);
+      tpWindow.focus();
       break;
 
     case 'destroy everything':

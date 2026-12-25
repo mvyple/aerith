@@ -18,7 +18,7 @@ export default {
         </option>
       </select>
       <div v-if="music.length == 0">
-        (Add music in the main TETR.IO PLUS menu)
+        (Add music in the main Aerith menu)
       </div>
 
       <template v-if="node.audio">
@@ -90,7 +90,7 @@ export default {
         </option>
       </select>
       <div v-if="backgrounds.length == 0">
-        (Add backgrounds in the main TETR.IO PLUS menu)
+        (Add backgrounds in the main Aerith menu)
       </div>
 
       <div v-if="node.background">

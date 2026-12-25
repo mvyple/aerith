@@ -178,8 +178,8 @@ const app = new Vue({
     }
   },
   methods: {
-    loadDefault() {
-      if (this.config.keys.length > 0 && !confirm('Clear layout?'))
+    async loadDefault() {
+      if (this.config.keys.length > 0 && !await confirm('Clear layout?'))
         return;
       this.config.keys = [
         { x: 50, y: 50, w: 20, h: 20, behavior: 'hover', bind: 'moveLeft'   },
@@ -196,8 +196,8 @@ const app = new Vue({
         { x: 50, y: 50, w: 20, h: 20, behavior: 'hover', bind: 'enter'      },
       ];
     },
-    loadExample() {
-      if (!confirm('Clear layout?'))
+    async loadExample() {
+      if (!await confirm('Clear layout?'))
         return;
       this.config.keys = [
         { x: 10, y: 75, w: 20, h: 22.5, behavior: "hover", bind: "moveLeft" },

@@ -1,4 +1,5 @@
 import OptionToggle from './OptionToggle.js'
+import AudioPlayer from './AudioPlayer.js'
 const html = arg => arg.join(''); // NOOP, for editor integration.
 
 export default {
@@ -22,17 +23,16 @@ export default {
           <div v-if="!sfxAtlasSrc">
             Custom sfx not set up
           </div>
-          <audio
+          <audio-player
             v-else
             title="All the game's sound effects are loaded from this audio file."
-            :src="sfxAtlasSrc"
-            controls></audio>
+            :src="sfxAtlasSrc" />
         </div>
       </option-toggle>
     </div>
   `,
   data: () => ({ cachedSfxAtlasSrc: null }),
-  components: { OptionToggle },
+  components: { OptionToggle, AudioPlayer },
   computed: {
     sfxAtlasSrc() {
       browser.storage.local.get('customSounds').then(({ customSounds }) => {

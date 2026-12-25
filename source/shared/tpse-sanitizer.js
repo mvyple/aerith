@@ -68,6 +68,7 @@ async function sanitizeAndLoadTPSE(data, storage, options={}) {
     enableMissingMusicPatch: parseBoolean('enableMissingMusicPatch'),
     enableReplaySaver: parseBoolean('enableReplaySaver'),
     enableOSD: parseBoolean('enableOSD'),
+    useOldOSDIcons: parseBoolean('useOldOSDIcons'),
     bgEnabled: parseBoolean('bgEnabled'),
     animatedBgEnabled: parseBoolean('animatedBgEnabled'),
     enableTouchControls: parseBoolean('enableTouchControls'),
@@ -104,6 +105,9 @@ async function sanitizeAndLoadTPSE(data, storage, options={}) {
     board: parseFile('board', /^image\/.+$/),
     queue: parseFile('queue', /^image\/.+$/),
     grid: parseFile('grid', /^image\/.+$/),
+    frosty2023board: parseFile('frosty2023board', /^image\/.+$/),
+    frosty2023queue: parseFile('frosty2023queue', /^image\/.+$/),
+    frosty2023grid: parseFile('frosty2023grid', /^image\/.+$/),
     // disabled because this feature may cause non-obvious crashes
     // will be enabled later on with some strict size checking
     // winterCompatEnabled: parseBoolean('winterCompatEnabled'),
@@ -161,6 +165,9 @@ async function sanitizeAndLoadTPSE(data, storage, options={}) {
     zenith_expert_duoleft_2x: parseFile('zenith_expert_duoleft_2x', /^image\/.+$/),
     zenith_expert_duoright: parseFile('zenith_expert_duoright', /^image\/.+$/),
     zenith_expert_duoright_2x: parseFile('zenith_expert_duoright_2x', /^image\/.+$/),
+    zenith_reversed_2x: parseFile('zenith_reversed_2x', /^image\/.+$/),
+    zenith_reversed_duoleft_2x: parseFile('zenith_reversed_duoleft_2x', /^image\/.+$/),
+    zenith_reversed_duoright_2x: parseFile('zenith_reversed_duoright_2x', /^image\/.+$/),
     skin: parseFile('skin', /^image\/.+$/),
     ghost: parseFile('ghost', /^image\/.+$/),
     skinAnim: parseFile('skinAnim', /^image\/.+$/),

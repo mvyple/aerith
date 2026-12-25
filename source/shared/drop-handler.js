@@ -1,5 +1,6 @@
 import filehelper from './filehelper.js';
 import importer from '../importers/import.js';
+import { isSetup, openSetup } from '../library/setup.js';
 
 document.body.addEventListener('dragover', evt => {
   evt.preventDefault();
@@ -13,6 +14,11 @@ document.body.addEventListener('drop', async evt => {
 
   if (files.length == 0)
     return;
+
+  if (files.some(isSetup)) {
+    await openSetup(files.find(isSetup));
+    return;
+  }
 
   let pre = document.createElement('pre');
   pre.classList.add('drop-handler-log');
@@ -51,10 +57,10 @@ document.body.addEventListener('drop', async evt => {
       } }
     );
 
-    alert("Automatic import successful\n\nLog:\n" + log.join("\n"));
+    await alert("Automatic import successful\n\nLog:\n" + log.join("\n"));
   } catch(ex) {
     console.error(ex);
-    alert("Automatic import failed: " + ex + "\n\nLog:\n" + log.join("\n"));
+    await alert("Automatic import failed: " + ex + "\n\nLog:\n" + log.join("\n"));
   } finally {
     for (let line of log)
       console.log(line);

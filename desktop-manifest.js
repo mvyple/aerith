@@ -42,6 +42,7 @@ manifest.browser_specific_settings.desktop_client = {
     "source/bootstrap/content-script-communicator.js",
     "source/content/content-script.js",
     "source/content/custom-css-loader.js",
+    "source/content/aerith-theme-loader.js",
     "source/content/touch-controls.js",
     "source/content/animated-bg.js",
     "source/content/osd.js",
@@ -70,4 +71,7 @@ manifest.browser_specific_settings.desktop_client = {
     "source/content/osd.css"
   ]
 };
+manifest.aerith_version = '0.1.0';
+manifest.aerith_repo = 'mvyple/aerith';
+manifest.tetrio_plus_commit = '02a42ca';
 module.exports = Object.freeze(manifest);

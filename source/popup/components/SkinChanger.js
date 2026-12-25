@@ -19,7 +19,7 @@ export default {
           class="skin"
           :src="skinUrl"
           v-if="skinUrl">
-        <div class="no-skin" v-else>
+        <div class="no-skin" v-else-if="loaded">
           No skin set
         </div>
       </div>
@@ -43,7 +43,8 @@ export default {
   `,
   components: { OptionToggle },
   data: () => ({
-    skinUrl: null
+    skinUrl: null,
+    loaded: false
   }),
   mounted() {
     this.loadSkin();
@@ -52,6 +53,7 @@ export default {
     loadSkin() {
       this.skinUrl = null;
       browser.storage.local.get(['skin', 'ghost']).then(async ({ skin, ghost }) => {
+        this.loaded = true;
         if (!skin && !ghost) return null;
 
         let canvas = document.createElement('canvas');

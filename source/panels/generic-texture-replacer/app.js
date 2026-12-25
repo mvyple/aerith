@@ -6,7 +6,7 @@ let app = new Vue({
     <div>
       <h1>Miscellaneous texture replacer</h1>
 
-      <div>
+      <div class="replace">
         <label for="key">Replace:</label>
         <select v-model="key">
           <option :value="null">Select a key...</option>
@@ -16,6 +16,7 @@ let app = new Vue({
         <input name="file" ref="file" type="file" :accept="acceptedMime" @change="set" :disabled="!key"/>
       </div>
 
+      <div class="previews">
       <div class="preview" v-if="keys[key]">
         <h2>Vanilla</h2>
         <div class="image-container">
@@ -49,12 +50,15 @@ let app = new Vue({
           (May cause crashes)
         </div>
       </div>
+      </div>
 
       <div v-if="key == 'board'" style="margin-top: 8px">
         <option-toggle storageKey="winterCompatEnabled" @changed="setWinterCompatEnabled">
-          Enable
-          <a href="#" @click="openWinterCompatWiki">winter 2021 event board skin format</a>
-          compatibility patch. This requires at least a 512x512 texture.
+          <span>
+            Enable
+            <a href="#" @click="openWinterCompatWiki">winter 2021 event board skin format</a>
+            compatibility patch. This requires at least a 512x512 texture.
+          </span>
         </option-toggle>
       </div>
       <div v-if="key == 'winter2022board' || key == 'winter2022queue'">

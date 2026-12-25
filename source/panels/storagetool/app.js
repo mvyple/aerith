@@ -5,7 +5,7 @@ let app = new Vue({
       ⚠️⚠️⚠️ Development/Debug tool ⚠️⚠️⚠️<br>
       Don't use unless <b>you</b> know what you're doing. This allows writing data
       unsanitized directly into storage, which has a cataclysmically high chance
-      of breaking your game or bricking your TETR.IO PLUS install.<br>
+      of breaking your game or bricking your Aerith install.<br>
 
       <div>
         <label for="key">Storage key</label>

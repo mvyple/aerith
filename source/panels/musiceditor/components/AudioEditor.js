@@ -1,4 +1,5 @@
 const html = arg => arg.join(''); // NOOP, for editor integration.
+import AudioPlayer from '../../../popup/components/AudioPlayer.js';
 const ctx = new AudioContext();
 
 export default {
@@ -8,7 +9,7 @@ export default {
     </div>
     <div class="audioeditor" v-else>
       <button class="finish" @click="$emit('done')">×</button>
-      <audio ref="player" :src="editingSrc" controls></audio>
+      <audio-player ref="player" :src="editingSrc" />
       <div class="timer" style="font-family: monospace;">
         Current time: {{ msTime }}ms
         <template v-if="playingBuffer">[approximate]</template>
@@ -95,6 +96,7 @@ export default {
       </div>
     </div>
   `,
+  components: { AudioPlayer },
   props: ['song', 'builtin'],
   data: () => ({
     cachedSrc: null,
@@ -111,7 +113,7 @@ export default {
         return;
       }
       if (!this.$refs.player) return;
-      this.currentTime = this.$refs.player.currentTime;
+      this.currentTime = this.$refs.player.$refs.audio.currentTime;
     }, 16);
   },
   beforeDestroy() {
@@ -150,7 +152,7 @@ export default {
   methods: {
     async restartLooped() {
       this.stopLooped();
-      this.$refs.player.pause();
+      this.$refs.player.$refs.audio.pause();
 
       let source = ctx.createBufferSource();
       source.buffer = await this.decodedAudioAPIBuffer;
