@@ -99,6 +99,20 @@
             electron.ipcRenderer.removeListener('aerith-update-status', listener);
           }
         },
+        controlWindow(action) {
+          electron.ipcRenderer.send('aerith-control-window', action);
+        },
+        openUserFiles() {
+          electron.ipcRenderer.send('tetrio-plus-cmd', 'open userfiles folder');
+        },
+        readUserFiles() {
+          let dir = path.join(electron.app.getPath('userData'), 'aerith', 'userfiles');
+          fs.mkdirSync(dir, { recursive: true });
+          return fs.readdirSync(dir)
+            .filter(name => /\.(css|js)$/i.test(name) && fs.statSync(path.join(dir, name)).isFile())
+            .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+            .map(name => ({ name, code: fs.readFileSync(path.join(dir, name), 'utf8') }));
+        },
         async readPlusData() {
           let dir = path.join(electron.app.getPath('userData'), 'tetrioplus');
           if (!fs.existsSync(dir)) return null;

@@ -1,0 +1,54 @@
+.titlebar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 15;
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 8px 12px;
+  -webkit-app-region: drag;
+}
+.titlebar button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  min-height: 28px;
+  padding: 0;
+  background-color: transparent;
+  color: var(--on-surface-variant);
+  -webkit-app-region: no-drag;
+}
+.titlebar button:hover {
+  background-color: var(--surface-highest);
+  color: var(--on-surface);
+}
+.titlebar button[data-action=close]:hover {
+  background-color: #b3595f;
+  color: #fff;
+}
+.titlebar svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.titlebar:not(.maximized) [data-action=maximize] svg:last-child, .titlebar.maximized [data-action=maximize] svg:first-child {
+  display: none;
+}
+
+.rail {
+  -webkit-app-region: drag;
+}
+.rail button, .rail .version, .popup-dim {
+  -webkit-app-region: no-drag;
+}
+@media (min-width: 701px) {
+  main {
+    margin-top: 32px;
+  }
+}

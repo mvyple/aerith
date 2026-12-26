@@ -6,7 +6,7 @@ const EDITORS = /\/(sfxcomposer|musiceditor|musicgrapheditor|touchcontroleditor|
 
 export default {
   template: html`
-    <div class="popup-host">
+    <transition-group tag="div" name="popup" class="popup-host">
       <div
         v-for="panel of panels"
         :key="'panel-' + panel.id"
@@ -38,7 +38,7 @@ export default {
           </div>
         </section>
       </div>
-    </div>
+    </transition-group>
   `,
   components: { Icon },
   data: () => ({ panels: [], dialogs: [], nextId: 0 }),

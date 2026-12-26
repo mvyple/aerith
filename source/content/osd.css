@@ -56,6 +56,9 @@
   padding: 10%;
 }
 
+.tetrio-plus-osd-key.inverted {
+  filter: invert();
+}
 .tetrio-plus-osd-key.active {
   filter: invert();
   background-color: black;

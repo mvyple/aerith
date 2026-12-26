@@ -6,7 +6,7 @@
 (async () => {
   [...document.getElementsByClassName('tetrio-plus-osd')].forEach(c => c.remove());
 
-  const { iconSet, baseIconURL } = await new Promise(res => {
+  const { iconSet, baseIconURL, customIcons } = await new Promise(res => {
     // some kinda race condition on electron,
     // retry firing 'getBaseIconURL' to avoid it.
     let interval = setInterval(() => {
@@ -42,15 +42,18 @@
       elem.classList.toggle(name, true);
       elem.style.gridArea = name;
 
-      let icon = `url("${baseIconURL}icon-${tetrioName}.png")`;
+      let customIcon = customIcons[tetrioName];
+      let customPressed = customIcons[tetrioName + '_pressed'];
+      let icon = `url("${customIcon || `${baseIconURL}icon-${tetrioName}.png`}")`;
       elem.style.setProperty('background-image', icon);
       elem.setActive = function(active) {
-        if (iconSet == 'old') {
+        if (iconSet == 'old' && !customPressed) {
           elem.classList.toggle('active', active);
+        } else if (customIcon && !customPressed) {
+          elem.classList.toggle('inverted', active);
         } else {
-          let suffix = active ? '-pressed' : '';
-          let icon = `url("${baseIconURL}icon-${tetrioName}${suffix}.png")`;
-          elem.style.setProperty('background-image', icon);
+          let pressed = `url("${customPressed || `${baseIconURL}icon-${tetrioName}-pressed.png`}")`;
+          elem.style.setProperty('background-image', active ? pressed : icon);
         }
       }
 
@@ -77,7 +80,9 @@
     resizeHandle.classList.toggle('tetrio-plus-osd-resize-handle');
     handleContainer.appendChild(resizeHandle);
 
-    if (iconSet == 'old') {
+    if (customIcons.resize) {
+      resizeHandle.style.setProperty('background-image', `url("${customIcons.resize}")`);
+    } else if (iconSet == 'old') {
       resizeHandle.innerText = '🡦';
     } else {
       let resizeIcon = `url("${baseIconURL}resize.png")`;

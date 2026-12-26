@@ -145,7 +145,7 @@
     },
     { keys: ['enableTouchControls', 'touchControlConfig'], sprite: [64, 16, 16, 16] },
     {
-      keys: ['bypassBootstrapper', 'enableAllSongTweaker', 'enableCustomCss', 'transparentBgEnabled', 'enableEmoteTab', 'enableOSD'],
+      keys: ['bypassBootstrapper', 'enableAllSongTweaker', 'enableCustomCss', 'enableCustomJs', 'transparentBgEnabled', 'enableEmoteTab', 'enableOSD'],
       op: x => Object.values(x).some(x=>x),
       sprite: [64, 0, 16, 16]
     },

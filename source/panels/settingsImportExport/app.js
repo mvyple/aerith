@@ -264,7 +264,7 @@ setExternalTPSEHandler(
       let toggles = [...document.querySelectorAll('.export-toggle, .apse-toggle')];
       let misc = document.getElementById('export-misc');
       let isIncluded = key => {
-        let listed = key.replace(/^background-.+/, 'backgrounds').replace(/^song-.+/, 'music');
+        let listed = key.replace(/^background-.+/, 'backgrounds').replace(/^song-.+/, 'music').replace(/^osdIcon_.+/, 'osdIcons');
         let toggle = toggles.find(({ dataset }) =>
           `${dataset.export},${dataset.apseExport}`.split(',').includes(listed)
         ) || misc;

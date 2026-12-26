@@ -84,7 +84,7 @@ export default {
         '--bg-x': this.camera.x + 'px',
         '--bg-y': this.camera.y + 'px',
         '--bg-scale': this.camera.scale,
-        '--bg-color': this.camera.scale >= 0.5 ? '#2a2328' : 'transparent'
+        '--bg-color': this.camera.scale >= 0.5 ? '#0f0f0f' : 'transparent'
       }
     },
     scaleContainerStyle() {

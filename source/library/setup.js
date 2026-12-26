@@ -7,6 +7,8 @@ const FORMAT = 1;
 const MAX_CHARACTERS = 1024 ** 3;
 // can break or lag the game
 const PRIVATE_KEYS = [
+  'enableCustomJs',
+  'customJs',
   'winterCompatEnabled',
   'musicGraphNodeLimit',
   'musicGraphReportedEventRateLimit',

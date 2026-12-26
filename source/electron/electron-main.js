@@ -132,6 +132,10 @@ async function createTetrioPlusWindow() {
   tpWindow = new BrowserWindow({
     width: 1240,
     height: 760,
+    minWidth: 480,
+    minHeight: 400,
+    frame: false,
+    backgroundColor: '#020202',
     autoHideMenuBar: true,
     webPreferences: {
       // needed to allow access to node APIs like `fs`
@@ -184,6 +188,12 @@ function showError(title, ...lines) {
   });
 }
 
+ipcMain.on('aerith-control-window', (evt, action) => {
+  let win = BrowserWindow.fromWebContents(evt.sender);
+  if (action == 'minimize') win.minimize();
+  if (action == 'maximize') win.isMaximized() ? win.unmaximize() : win.maximize();
+  if (action == 'close') win.close();
+});
 ipcMain.handle('aerith-find-update', () => findUpdate());
 ipcMain.handle('aerith-install-update', evt => (
   installUpdate(status => evt.sender.send('aerith-update-status', status))
@@ -360,6 +370,14 @@ ipcMain.on('tetrio-plus-cmd', async (evt, arg, arg2) => {
     case 'reset location':
       (await mainWindow).loadURL(`https://tetr.io/`);
       break;
+
+    case 'open userfiles folder': {
+      let dir = path.join(app.getPath('userData'), 'aerith', 'userfiles');
+      fs.mkdirSync(dir, { recursive: true });
+      let error = await shell.openPath(dir);
+      if (error) redlog('Failed to open userfiles folder: ', error);
+      break;
+    }
   }
 })
 

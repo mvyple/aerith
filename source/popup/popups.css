@@ -9,20 +9,80 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  padding: 24px;
-  background-color: rgba(15, 13, 18, 0.55);
-  backdrop-filter: blur(6px);
+  padding: 48px 24px 24px;
+  background-color: rgba(0, 0, 0, 0.75);
 }
 .popup {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   max-width: 100%;
-  max-height: calc(100vh - 48px);
+  max-height: calc(100vh - 72px);
   border-radius: 18px;
   background-color: var(--surface);
   box-shadow: var(--ring), 0 1px 9px 1px rgba(0, 0, 0, 0.3);
   overflow: hidden;
+}
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  width: min(420px, 60vw);
+  margin: auto;
+  pointer-events: none;
+  animation: splash-in 0.25s var(--ease-spatial);
+}
+.opening #app {
+  visibility: hidden;
+}
+.opened #app {
+  animation: fade-in 0.4s var(--ease-effects);
+}
+.opened.can-blur #app {
+  animation-name: focus-in;
+}
+.opened .splash {
+  animation: splash-out 0.4s var(--ease-effects) forwards;
+}
+@keyframes splash-in {
+  from { opacity: 0; transform: scale(0.9); }
+}
+@keyframes splash-out {
+  to { opacity: 0; transform: scale(1.12); }
+}
+@keyframes focus-in {
+  from { opacity: 0; filter: blur(16px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .popup-dim {
+    animation: fade-in 0.2s var(--ease-effects);
+  }
+  .popup {
+    animation: popup-in 0.3s var(--ease-spatial);
+  }
+  .popup-leave-active {
+    animation: fade-out 0.15s ease-in forwards;
+    pointer-events: none;
+  }
+  .popup-leave-active .popup {
+    animation: popup-out 0.15s ease-in forwards;
+  }
+  .library-notice.sticky, .update-notice {
+    animation: popup-in 0.3s var(--ease-spatial);
+  }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+@keyframes popup-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+}
+@keyframes popup-out {
+  to { opacity: 0; transform: translateY(8px) scale(0.97); }
 }
 .popup.full {
   height: 100%;

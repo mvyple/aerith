@@ -69,6 +69,12 @@ async function sanitizeAndLoadTPSE(data, storage, options={}) {
     enableReplaySaver: parseBoolean('enableReplaySaver'),
     enableOSD: parseBoolean('enableOSD'),
     useOldOSDIcons: parseBoolean('useOldOSDIcons'),
+    ...Object.fromEntries([
+      'moveLeft', 'moveRight', 'softDrop', 'hardDrop',
+      'rotateCW', 'rotateCCW', 'rotate180', 'hold'
+    ].flatMap(key => [key, key + '_pressed']).concat('resize').map(slot =>
+      ['osdIcon_' + slot, parseFile('osdIcon_' + slot, /^image\/.+$/)]
+    )),
     bgEnabled: parseBoolean('bgEnabled'),
     animatedBgEnabled: parseBoolean('animatedBgEnabled'),
     enableTouchControls: parseBoolean('enableTouchControls'),
@@ -89,6 +95,8 @@ async function sanitizeAndLoadTPSE(data, storage, options={}) {
     // whitelistedLoaderDomains
     // enableCustomCss
     // customCss
+    // enableCustomJs
+    // customJs
 
     enableAllSongTweaker: parseBoolean('enableAllSongTweaker'),
     showLegacyOptions: parseBoolean('showLegacyOptions'),

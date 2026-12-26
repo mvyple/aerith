@@ -7,6 +7,8 @@ import MusicManager from './components/MusicManager.js';
 import BackgroundManager from './components/BackgroundManager.js';
 import UrlPackLoader from './components/URLPackLoader.js';
 import StyleEditor from './components/StyleEditor.js';
+import ScriptEditor from './components/ScriptEditor.js';
+import OsdIconEditor from './components/OsdIconEditor.js';
 import Icon from './components/Icon.js';
 import PopupHost from './components/PopupHost.js';
 import ProfileManager from './components/ProfileManager.js';
@@ -23,7 +25,7 @@ const app = new Vue({
   template: html`
     <div id="app">
       <nav class="rail">
-        <h1>Aerith</h1>
+        <h1><img src="aerith-logo.png" alt="Aerith"></h1>
         <button v-for="name of tabs" :key="name" :class="{ active: tab == name }" @click="tab = name">
           <icon :name="name" :filled="tab == name" />
           {{ name }}
@@ -44,7 +46,7 @@ const app = new Vue({
         </footer>
       </nav>
 
-      <main :class="tab">
+      <main ref="main" :class="tab">
       <div class="library-notice sticky" v-if="needsReload" role="status">
         Reload the game to see your changes.
         <button class="primary" @click="reloadGame">Reload game</button>
@@ -169,6 +171,7 @@ const app = new Vue({
               <option-toggle storageKey="useOldOSDIcons">
                 Use old OSD icons
               </option-toggle>
+              <osd-icon-editor @changed="needsReload = true" />
             </option-toggle>
           </div>
         </fieldset>
@@ -240,6 +243,12 @@ const app = new Vue({
                 </span>
               </option-toggle>
               <style-editor />
+              <script-editor />
+              <div class="control-group">
+                <button @click="openUserFiles()" title="Opens the folder that custom .css and .js files are loaded from">
+                  Open userfiles folder
+                </button>
+              </div>
             </div>
 
             <option-toggle
@@ -338,6 +347,8 @@ const app = new Vue({
     MusicManager,
     BackgroundManager,
     StyleEditor,
+    ScriptEditor,
+    OsdIconEditor,
     Icon,
     PopupHost,
     ProfileManager,
@@ -366,6 +377,7 @@ const app = new Vue({
       handler(tab) {
         window.name = tab;
         if (tab == 'library') this.libraryOpened = true;
+        if (this.$refs.main) this.$nextTick(this.animateTab);
       }
     }
   },
@@ -496,6 +508,17 @@ const app = new Vue({
       this.switches++;
       this.checkInstalled();
       await this.refreshTab();
+    },
+    animateTab() {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      for (let child of this.$refs.main.children)
+        child.animate(
+          { opacity: [0, 1], transform: ['translateY(8px)', 'none'] },
+          { duration: 200, easing: 'cubic-bezier(0.34, 0.8, 0.34, 1)' }
+        );
+    },
+    openUserFiles() {
+      browser.aerith.openUserFiles();
     },
     reloadGame() {
       this.needsReload = false;
@@ -642,3 +665,4 @@ const app = new Vue({
 });
 
 app.$mount('#app');
+window.finishSplash?.();
