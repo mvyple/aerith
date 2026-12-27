@@ -429,6 +429,98 @@ fieldset > p, fieldset > div > p {
   color: var(--on-surface-variant);
 }
 
+.looks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  width: 100%;
+  padding: 2px;
+  box-sizing: border-box;
+}
+.looks > div {
+  position: relative;
+}
+.looks .pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 8px 10px;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.looks .pick:not(:hover) {
+  background-color: var(--surface-mid);
+}
+.looks .own .pick {
+  text-transform: none;
+}
+.looks .remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  min-height: 24px;
+  padding: 0;
+  opacity: 0;
+}
+.looks .own:hover .remove, .looks .remove:focus-visible {
+  opacity: 1;
+}
+.looks .remove .icon {
+  width: 14px;
+  height: 14px;
+}
+.looks .pick[aria-pressed=true] {
+  box-shadow: 0 0 0 2px var(--primary);
+}
+.look {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  height: 84px;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 12px;
+  background-color: var(--look-background);
+}
+.look i {
+  width: 26%;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--look-text);
+  opacity: 0.45;
+}
+.look i:first-child {
+  opacity: 1;
+}
+.look b {
+  position: absolute;
+  inset: 10px 10px 10px 42%;
+  border-radius: 8px;
+  background:
+    linear-gradient(var(--look-accent) 0 0) right 10px bottom 10px / 34px 12px no-repeat,
+    color-mix(in srgb, var(--look-background), var(--look-text) 12%);
+}
+
+fieldset .looks {
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+fieldset .look {
+  height: 64px;
+  padding: 10px;
+}
+fieldset .look b {
+  inset: 8px 8px 8px 42%;
+}
+
 .appearance {
   display: flex;
   align-items: center;

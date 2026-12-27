@@ -1,7 +1,9 @@
+import LookPicker, { LOOKS, isSameLook } from './LookPicker.js';
 const html = arg => arg.join('');
 
 const DEFAULTS = { background: '#020202', text: '#e4e4e4', accent: '#c4c4c4', dim: 60 };
 const COLORS = ['background', 'text', 'accent'];
+const LOOKS_KEY = 'aerithLooks';
 const MAX_SIZE = [1920, 1080];
 
 async function readImage(file) {
@@ -17,6 +19,7 @@ async function readImage(file) {
 export default {
   template: html`
     <div v-if="theme">
+      <look-picker :theme="theme" :own="looks" @pick="pickLook" @remove="removeLook" />
       <label class="appearance" v-for="name of colors" :key="name">
         <span>{{ name }}</span>
         <input type="color" v-model="theme[name]" @input="preview" @change="save">
@@ -35,27 +38,42 @@ export default {
         <input type="text" ref="code" :value="code" @input="useCode" @blur="$event.target.value = code" spellcheck="false" aria-label="Theme code">
         <button @click="copy">{{ copied ? 'Copied' : 'Copy' }}</button>
       </div>
+      <form class="appearance" v-if="naming" @submit.prevent="saveLook">
+        <span>Name</span>
+        <input type="text" ref="name" v-model="newName" maxlength="20" aria-label="Name of the look" @keydown.esc.stop="naming = false">
+        <button type="button" @click="naming = false">Cancel</button>
+        <button class="primary" :disabled="!newName.trim()">Save</button>
+      </form>
       <div class="control-group" v-if="isChanged">
+        <button v-if="isNew && !naming" @click="startNaming">Save look</button>
         <button class="danger" @click="reset">Reset appearance</button>
       </div>
     </div>
   `,
+  components: { LookPicker },
   data: () => ({
     colors: COLORS,
     theme: null,
     image: null,
+    looks: [],
+    naming: false,
+    newName: '',
     copied: false
   }),
   computed: {
     code() {
       return ['aerith', ...COLORS.map(name => this.theme[name].slice(1))].join('-');
     },
+    isNew() {
+      return ![...LOOKS, ...this.looks].some(look => isSameLook(look, this.theme));
+    },
     isChanged() {
       return !!this.image || COLORS.some(name => this.theme[name] != DEFAULTS[name]);
     }
   },
   async mounted() {
-    let { uiTheme, uiBackground } = await browser.storage.local.get(['uiTheme', 'uiBackground']);
+    let { uiTheme, uiBackground, [LOOKS_KEY]: looks } = await browser.storage.local.get(['uiTheme', 'uiBackground', LOOKS_KEY]);
+    this.looks = looks || [];
     this.image = uiBackground || null;
     this.theme = { ...DEFAULTS, ...uiTheme };
   },
@@ -66,6 +84,29 @@ export default {
     async save() {
       this.preview();
       await browser.storage.local.set({ uiTheme: { ...this.theme } });
+    },
+    pickLook(colors) {
+      this.theme = { ...this.theme, ...colors };
+      this.save();
+    },
+    async startNaming() {
+      this.naming = true;
+      this.newName = '';
+      await this.$nextTick();
+      this.$refs.name.focus();
+    },
+    async saveLook() {
+      let { background, text, accent } = this.theme;
+      this.naming = false;
+      await this.storeLooks([...this.looks, { name: this.newName.trim(), background, text, accent }]);
+    },
+    async removeLook(look) {
+      if (!await confirm(`Delete "${look.name}"?`)) return;
+      await this.storeLooks(this.looks.filter(other => other != look));
+    },
+    async storeLooks(looks) {
+      this.looks = looks;
+      await browser.storage.local.set({ [LOOKS_KEY]: looks.map(look => ({ ...look })) });
     },
     useCode({ target }) {
       let match = /aerith-([0-9a-f]{6})-([0-9a-f]{6})-([0-9a-f]{6})(?![0-9a-z])/i.exec(target.value);

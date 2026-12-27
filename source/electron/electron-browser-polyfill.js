@@ -126,6 +126,11 @@
             .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
             .map(name => ({ name, code: fs.readFileSync(path.join(dir, name), 'utf8') }));
         },
+        hasPlusData() {
+          let dir = path.join(electron.app.getPath('userData'), 'tetrioplus');
+          return fs.existsSync(dir) &&
+            fs.readdirSync(dir).some(file => /^tpkey-(?!version|tetrioPlusEnabled)/.test(file));
+        },
         async readPlusData() {
           let dir = path.join(electron.app.getPath('userData'), 'tetrioplus');
           if (!fs.existsSync(dir)) return null;

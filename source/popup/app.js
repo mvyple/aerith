@@ -14,6 +14,7 @@ import Icon from './components/Icon.js';
 import PopupHost from './components/PopupHost.js';
 import ProfileManager from './components/ProfileManager.js';
 import SkinLibrary from './components/SkinLibrary.js';
+import Welcome from './components/Welcome.js';
 import { getInstalled, importPlusData, isOutdated } from '../library/install.js';
 import { switchTo } from '../library/profiles.js';
 import '../shared/drop-handler.js';
@@ -25,7 +26,7 @@ const TABS = ['skins', 'sounds', 'backgrounds', 'features', 'settings', 'profile
 const app = new Vue({
   template: html`
     <div id="app">
-      <nav class="rail">
+      <nav class="rail" :inert="welcoming">
         <h1><img src="aerith-logo.png" alt="Aerith"></h1>
         <button v-for="name of tabs" :key="name" :class="{ active: tab == name }" @click="tab = name">
           <icon :name="name" :filled="tab == name" />
@@ -47,7 +48,7 @@ const app = new Vue({
         </footer>
       </nav>
 
-      <main ref="main" :class="tab">
+      <main ref="main" :class="tab" :inert="welcoming">
       <div class="library-notice sticky" v-if="needsReload" role="status">
         Reload the game to see your changes.
         <button class="primary" @click="reloadGame">Reload game</button>
@@ -341,6 +342,7 @@ const app = new Vue({
       </div>
       </div>
       <popup-host v-if="isElectron" @closed="refreshTab" @switch-profile="switchProfile" />
+      <welcome v-if="welcoming" @imported="needsReload = true" @leave="leaveWelcome" @done="welcoming = false" />
     </div>
   `,
   components: {
@@ -359,11 +361,13 @@ const app = new Vue({
     Icon,
     PopupHost,
     ProfileManager,
-    SkinLibrary
+    SkinLibrary,
+    Welcome
   },
   data: {
     tabs: TABS,
     tab: TABS.includes(window.name) ? window.name : 'skins',
+    welcoming: false,
     libraryOpened: false,
     libraryBusy: false,
     needsReload: false,
@@ -483,6 +487,15 @@ const app = new Vue({
     if (this.isElectron) this.checkInstalled();
   },
   methods: {
+    async checkFirstTime() {
+      if (!this.isElectron) return;
+      let { enableUpdateCheck } = await browser.storage.local.get('enableUpdateCheck');
+      this.welcoming = enableUpdateCheck == null;
+    },
+    leaveWelcome(tab) {
+      if (tab) this.tab = tab;
+      else this.refreshTab();
+    },
     async refreshTab() {
       browser.aerith?.applyAppearance();
       let tab = this.tab;
@@ -676,4 +689,4 @@ const app = new Vue({
 });
 
 app.$mount('#app');
-window.finishSplash?.();
+app.checkFirstTime().then(() => window.finishSplash?.());

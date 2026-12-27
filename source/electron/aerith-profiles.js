@@ -21,7 +21,8 @@ const SHARED_KEYS = [
   'whitelistedLoaderDomains',
   'bypassBootstrapper',
   'watermarkEnabled',
-  'aerithFavorites'
+  'aerithFavorites',
+  'aerithLooks'
 ];
 
 function registry() {
