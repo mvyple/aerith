@@ -167,3 +167,36 @@
 .library-card .error {
   color: var(--error);
 }
+
+.popup.sounds {
+  width: 760px;
+}
+.sounds h2 {
+  text-transform: none;
+}
+.sounds p {
+  margin: 0;
+  padding: 4px 22px 22px;
+  color: var(--on-surface-variant);
+}
+.sound-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-auto-rows: min-content;
+  gap: 4px;
+  padding: 4px 22px 22px;
+  overflow-y: auto;
+}
+.sound-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+  text-transform: none;
+}
+.sound-list .icon {
+  width: 16px;
+  height: 16px;
+}

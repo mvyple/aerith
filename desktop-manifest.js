@@ -73,7 +73,7 @@ manifest.browser_specific_settings.desktop_client = {
     "source/content/osd.css"
   ]
 };
-manifest.aerith_version = '0.2.1';
+manifest.aerith_version = '0.2.2';
 manifest.aerith_repo = 'mvyple/aerith';
 manifest.tetrio_plus_commit = '02a42ca';
 module.exports = Object.freeze(manifest);

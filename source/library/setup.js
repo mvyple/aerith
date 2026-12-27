@@ -162,11 +162,10 @@ export async function openSetup(file) {
   try {
     const { name: savedName, values, hasScript, isApproved, problems } = await readSetup(file);
     if (hasScript && !await confirm(
-      (isApproved
-        ? 'This setup\'s theme runs code. '
-        : 'This setup\'s theme runs code, and it isn\'t from the library, so nobody has checked it. ') +
-      'It can do anything in the game as you, including on your account, and possibly on your PC. ' +
-      'Only continue if you trust its author.'
+      isApproved
+        ? 'This setup\'s theme includes custom code, so only continue if you trust its author.'
+        : 'This setup\'s theme includes custom code and isn\'t from the library, so nobody has checked it. ' +
+          'Only continue if you trust its author.'
     )) return;
     const name = unusedName(savedName);
     const id = browser.aerith.profiles.create(name, values);

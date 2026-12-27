@@ -1,4 +1,5 @@
 import Icon from './Icon.js';
+import SoundPreview from './SoundPreview.js';
 import { prepare, commit, uninstall, getInstalled } from '../../library/install.js';
 const html = arg => arg.join('');
 
@@ -76,8 +77,7 @@ export default {
 
           <template v-if="asking && asking.item.id == item.id">
             <div class="question" v-if="asking.prepared.hasScript">
-              This theme runs code. It can do anything in the game as you, including on your
-              account, and possibly on your PC. Only install it if you trust {{ item.author }}.
+              This theme includes custom code, so only install it if you trust {{ item.author }}.
             </div>
             <div class="question" v-if="asking.prepared.replacesOwn">
               This replaces something you added yourself.
@@ -96,13 +96,18 @@ export default {
                 <button @click="remove(item)" :disabled="!!busy">Remove</button>
               </template>
               <button v-else class="primary" @click="install(item)" :disabled="!!busy">Install</button>
+              <button v-if="item.type == 'sfx' && item.file.url" @click="listening = item">Preview</button>
             </div>
           </template>
         </div>
       </div>
+
+      <transition name="popup">
+        <sound-preview v-if="listening" :key="listening.id" :item="listening" :download="download" @close="listening = null" />
+      </transition>
     </div>
   `,
-  components: { Icon },
+  components: { Icon, SoundPreview },
   data: () => ({
     types: TYPES,
     sorts: Object.keys(SORTS),
@@ -116,7 +121,8 @@ export default {
     errors: {},
     busy: null,
     status: '',
-    asking: null
+    asking: null,
+    listening: null
   }),
   computed: {
     known() {
@@ -199,12 +205,16 @@ export default {
         this.busy = null;
       }
     },
+    async download({ file }, onStatus) {
+      if (this.downloaded?.url == file.url) return this.downloaded.bytes;
+      onStatus('Downloading…');
+      const bytes = await browser.aerith.fetchFile(file.url, done => onStatus(`Downloading… ${Math.round(done * 100)}%`));
+      this.downloaded = { url: file.url, bytes };
+      return bytes;
+    },
     install(item) {
       return this.run(item, async () => {
-        this.status = 'Downloading…';
-        const bytes = await browser.aerith.fetchFile(item.file.url, done => {
-          this.status = `Downloading… ${Math.round(done * 100)}%`;
-        });
+        const bytes = await this.download(item, status => { this.status = status; });
         await this.prepareAndCommit(item, [{ name: item.file.name, bytes }]);
       });
     },
