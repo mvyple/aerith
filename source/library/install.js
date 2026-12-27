@@ -175,7 +175,7 @@ export async function importPlusData(data) {
 
 export async function uninstall(id) {
   const installed = await getInstalled();
-  const { keys } = installed[id];
+  const { keys = [] } = installed[id] || {};
   delete installed[id];
   await storage.set({
     ...(keys.includes('customSounds') && { sfxEnabled: false }),

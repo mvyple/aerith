@@ -135,7 +135,7 @@ async function createTetrioPlusWindow() {
     minWidth: 480,
     minHeight: 400,
     frame: false,
-    backgroundColor: '#020202',
+    backgroundColor: storeGet('uiTheme')?.background || '#020202',
     autoHideMenuBar: true,
     webPreferences: {
       // needed to allow access to node APIs like `fs`

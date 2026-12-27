@@ -75,6 +75,16 @@ async function sanitizeAndLoadTPSE(data, storage, options={}) {
     ].flatMap(key => [key, key + '_pressed']).concat('resize').map(slot =>
       ['osdIcon_' + slot, parseFile('osdIcon_' + slot, /^image\/.+$/)]
     )),
+    uiTheme: async theme => {
+      let { background, text, accent, dim } = Object(theme);
+      if (![background, text, accent].every(color => typeof color == 'string' && /^#[0-9a-f]{6}$/i.test(color)))
+        return 'ERROR: Expected colors at $';
+      if (!(typeof dim == 'number' && dim >= 0 && dim <= 100))
+        return 'ERROR: Expected number from 0 to 100 at $.dim';
+      await storage.set({ uiTheme: { background, text, accent, dim } });
+      return 'success';
+    },
+    uiBackground: parseString('uiBackground', /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/),
     bgEnabled: parseBoolean('bgEnabled'),
     animatedBgEnabled: parseBoolean('animatedBgEnabled'),
     enableTouchControls: parseBoolean('enableTouchControls'),

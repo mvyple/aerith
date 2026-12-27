@@ -6,3 +6,5 @@ Replay saver concept and code - © Zudo (MIT license, https://zudo.space/multist
 
 Material Symbols by Google, licensed under the Apache License 2.0
 https://github.com/google/material-design-icons
+Google Sans Flex by The Google Sans Flex Authors, licensed under the SIL Open Font License 1.1
+https://github.com/googlefonts/googlesans-flex

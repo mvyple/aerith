@@ -54,7 +54,7 @@ export default {
           class="library-card"
           :class="[item.type, { installed: installed[item.id] }]"
         >
-          <img v-if="item.preview" class="preview" :src="item.preview.url" :alt="item.name + ' preview'">
+          <img v-if="item.preview" class="preview" loading="lazy" :src="item.preview.url" :alt="item.name + ' preview'">
           <div v-else class="preview"></div>
           <button
             class="favorite"
@@ -148,11 +148,17 @@ export default {
     }
   },
   async mounted() {
-    this.favorites = (await browser.storage.local.get(FAVORITES_KEY))[FAVORITES_KEY] || [];
-    this.installed = await getInstalled();
+    await this.refresh();
     await this.load();
   },
   methods: {
+    async refresh() {
+      const favorites = (await browser.storage.local.get(FAVORITES_KEY))[FAVORITES_KEY];
+      const installed = await getInstalled();
+      if (this.busy) return;
+      this.favorites = favorites || [];
+      this.installed = installed;
+    },
     async load() {
       this.loadError = null;
       try {

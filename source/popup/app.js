@@ -9,6 +9,7 @@ import UrlPackLoader from './components/URLPackLoader.js';
 import StyleEditor from './components/StyleEditor.js';
 import ScriptEditor from './components/ScriptEditor.js';
 import OsdIconEditor from './components/OsdIconEditor.js';
+import AppearanceEditor from './components/AppearanceEditor.js';
 import Icon from './components/Icon.js';
 import PopupHost from './components/PopupHost.js';
 import ProfileManager from './components/ProfileManager.js';
@@ -60,6 +61,11 @@ const app = new Vue({
         @changed="needsReload = true"
       />
       <profile-manager v-if="tab == 'profiles'" :library-busy="libraryBusy" @switch-profile="switchProfile" />
+
+      <fieldset class="section" v-if="isElectron && tab == 'settings'">
+        <legend>Appearance</legend>
+        <appearance-editor />
+      </fieldset>
 
       <fieldset class="section" v-if="isMobileExtensionPopup">
         <legend>Firefox mobile</legend>
@@ -349,6 +355,7 @@ const app = new Vue({
     StyleEditor,
     ScriptEditor,
     OsdIconEditor,
+    AppearanceEditor,
     Icon,
     PopupHost,
     ProfileManager,
@@ -376,7 +383,10 @@ const app = new Vue({
       immediate: true,
       handler(tab) {
         window.name = tab;
-        if (tab == 'library') this.libraryOpened = true;
+        if (tab == 'library') {
+          this.libraryOpened = true;
+          this.$refs.library?.refresh();
+        }
         if (this.$refs.main) this.$nextTick(this.animateTab);
       }
     }
@@ -474,6 +484,7 @@ const app = new Vue({
   },
   methods: {
     async refreshTab() {
+      browser.aerith?.applyAppearance();
       let tab = this.tab;
       this.tab = null;
       await this.$nextTick();

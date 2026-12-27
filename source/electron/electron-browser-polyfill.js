@@ -35,6 +35,18 @@
       defaults: { keys: [] }
     });
 
+    // things changed manually doesnt count as library install or something
+    function releaseFromLibrary(keys) {
+      if (keys.includes('aerithInstalled')) return;
+      let store = new Store({ name: 'tpkey-aerithInstalled', cwd: profiles.folderFor('aerithInstalled') });
+      let installed = store.get('value') || {};
+      let released = Object.entries(installed)
+        .map(([id, entry]) => [id, { ...entry, keys: entry.keys.filter(key => !keys.includes(key)) }])
+        .filter(([id, entry]) => entry.keys.length);
+      if (JSON.stringify(released) != JSON.stringify(Object.entries(installed)))
+        store.set({ value: Object.fromEntries(released) });
+    }
+
     function createPort(nonce, name="") {
       const listeners = [];
       const port = {
@@ -99,6 +111,7 @@
             electron.ipcRenderer.removeListener('aerith-update-status', listener);
           }
         },
+        applyAppearance: require('./appearance.js'),
         controlWindow(action) {
           electron.ipcRenderer.send('aerith-control-window', action);
         },
@@ -231,6 +244,7 @@
             return values;
           },
           async set(vals) {
+            releaseFromLibrary(Object.keys(vals));
             for (let [key, value] of Object.entries(vals)) {
               if (!(/^[A-Za-z0-9\-_]+$/.test(key)))
                 throw new Error("Invalid key: " + key);
@@ -249,6 +263,7 @@
           },
           async remove(keys) {
             if (typeof keys == 'string') keys = [keys];
+            releaseFromLibrary(keys);
             for (let key of keys) {
               if (!(/^[A-Za-z0-9\-_]+$/.test(key)))
                 throw new Error("Invalid key: " + key);
@@ -303,8 +318,10 @@
       window.openInBrowser = href => {
         electron.shell.openExternal(href);
       }
-      if (window.location.protocol == 'tetrio-plus-internal:')
+      if (window.location.protocol == 'tetrio-plus-internal:') {
         require('./panel-dialogs.js')();
+        browser.aerith.applyAppearance();
+      }
       console.log("set up window", window);
     }
   }
