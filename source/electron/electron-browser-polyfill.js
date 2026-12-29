@@ -102,6 +102,10 @@
         ...require('./aerith-net.js'),
         profiles,
         findUpdate: () => electron.ipcRenderer.invoke('aerith-find-update'),
+        async onProblems(callback) {
+          electron.ipcRenderer.on('aerith-problems', (evt, problems) => callback(problems));
+          callback(await electron.ipcRenderer.invoke('aerith-get-problems'));
+        },
         async installUpdate(onStatus) {
           let listener = (evt, status) => onStatus(status);
           electron.ipcRenderer.on('aerith-update-status', listener);

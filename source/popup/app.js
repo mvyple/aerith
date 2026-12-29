@@ -15,6 +15,7 @@ import PopupHost from './components/PopupHost.js';
 import ProfileManager from './components/ProfileManager.js';
 import SkinLibrary from './components/SkinLibrary.js';
 import Welcome from './components/Welcome.js';
+import ProblemNotice from './components/ProblemNotice.js';
 import { getInstalled, importPlusData, isOutdated } from '../library/install.js';
 import { switchTo } from '../library/profiles.js';
 import '../shared/drop-handler.js';
@@ -325,6 +326,7 @@ const app = new Vue({
       </fieldset>
       </main>
       <div class="notices">
+      <problem-notice v-if="isElectron" :version="aerithVersion + (commit ? ' (' + commit + ')' : '')" />
       <div class="update-notice" v-if="update" role="status">
         <icon name="notice" filled />
         <span>{{ updateStatus || 'Aerith ' + update.version + ' is out' }}</span>
@@ -362,7 +364,8 @@ const app = new Vue({
     PopupHost,
     ProfileManager,
     SkinLibrary,
-    Welcome
+    Welcome,
+    ProblemNotice
   },
   data: {
     tabs: TABS,

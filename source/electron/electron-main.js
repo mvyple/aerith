@@ -20,6 +20,7 @@ const tetrioPlusReady = new Promise(res => markTetrioPlusReady = res);
 const Store = require('electron-store');
 const profiles = require('./aerith-profiles.js');
 const { findUpdate, installUpdate } = require('./aerith-update.js');
+const problems = require('./aerith-problems.js');
 function storeGet(key) {
   if (!(/^[A-Za-z0-9\-_]+$/.test(key)))
     throw new Error("Invalid key: " + key);
@@ -194,6 +195,13 @@ ipcMain.on('aerith-control-window', (evt, action) => {
   if (action == 'maximize') win.isMaximized() ? win.unmaximize() : win.maximize();
   if (action == 'close') win.close();
 });
+ipcMain.handle('aerith-get-problems', () => problems.list());
+problems.onChange(list => {
+  if (tpWindow) tpWindow.webContents.send('aerith-problems', list);
+});
+mainWindow.then(win => win.webContents.on('did-start-navigation', (_, url, isInPlace, isMainFrame) => {
+  if (!isInPlace && isMainFrame) problems.clear();
+}));
 ipcMain.handle('aerith-find-update', () => findUpdate());
 ipcMain.handle('aerith-install-update', evt => (
   installUpdate(status => evt.sender.send('aerith-update-status', status))
@@ -447,7 +455,13 @@ async function initialize() {
           return new Promise((resolve, reject) => {
             greenlog("fetch ", originalUrl);
             https.get(originalUrl, { headers: req.headers }, response => {
-              contentType = response.headers['content-type'];
+              if (response.statusCode < 200 || response.statusCode >= 300) {
+                response.resume();
+                reject(new Error(`the server answered with ${response.statusCode}`));
+                return;
+              }
+              response.on('error', reject);
+              contentType = response.headers['content-type'] || '';
               greenlog("http response ", contentType);
               let raw = [];
 
@@ -470,7 +484,7 @@ async function initialize() {
 
                 if (cloudflare) {
                   redlog(`Received Cloudflare interstitial`);
-                  fetchIPC().then(data => resolve(data));
+                  fetchIPC().then(resolve, reject);
                 } else {
                   if (response.headers['content-length']) {
                     let byteLength = typeof joined == 'string'
@@ -481,6 +495,8 @@ async function initialize() {
                         "Response length is shorter than Content-Length header, possibly truncated: " +
                         `${byteLength} < ${response.headers['content-length']}`
                       );
+                      reject(new Error('the download was cut off'));
+                      return;
                     }
                   }
 
@@ -490,21 +506,23 @@ async function initialize() {
             }).on('error', error => {
               redlog("Failed to fetch ", originalUrl, ": ", error);
               reject(error);
+            }).setTimeout(8000, function() {
+              this.destroy(new Error('the download timed out'));
             });
           });
         }
 
         async function fetchDirectWithRetries() {
-          for (let i = 0; i < 5; i++) {
+          for (let i = 0; i < 2; i++) {
             try {
               return await fetchDirect();
             } catch(ex) {
               let delay = i * 2000 + 500;
-              redlog(`Retrying fetch in ${delay}ms (retry ${i+1} of 5)`);
+              redlog(`Retrying fetch in ${delay}ms (retry ${i+1} of 2)`);
               await new Promise(res => setTimeout(res, delay));
             }
           }
-          return await fetchDirect();
+          return await fetchDirect().catch(() => fetchIPC());
         }
 
         async function fetchIPC() {
@@ -513,10 +531,12 @@ async function initialize() {
           url.searchParams.set('bypass-tetrio-plus', true);
           let file = url.pathname + url.search;
           (await mainWindow).webContents.send('renderspace-fetch-file', file);
-          return await new Promise(resolve => {
+          return await new Promise((resolve, reject) => {
+            setTimeout(() => reject(new Error('the download timed out')), 30000);
             ipcMain.once(
               `renderspace-fetch-file-result-${file}`,
               (_evt, filecontents) => {
+                if (filecontents == null) reject(new Error('the game couldn\'t download it either'));
                 if (filecontents instanceof ArrayBuffer)
                   filecontents = Buffer.from(filecontents);
                 resolve(filecontents)
@@ -565,7 +585,8 @@ async function initialize() {
       for (let handler of handlers) {
         greenlog("Testing handler", handler.name);
 
-        if (!await handler.options.enabledFor(dataSource, originalUrl)) {
+        let skip = ex => problems.report(handler.name, ex);
+        if (!await handler.options.enabledFor(dataSource, originalUrl).catch(skip)) {
           greenlog("Not enabled!");
           continue;
         }
@@ -579,7 +600,7 @@ async function initialize() {
             originalUrl,
             (data && data.buffer) || data,
             filterCallback
-          );
+          ).catch(skip);
         }
 
         if (handler.options.onStop) {
@@ -593,7 +614,7 @@ async function initialize() {
             originalUrl,
             data.buffer || data,
             filterCallback
-          );
+          ).catch(skip);
         }
       }
 
@@ -606,10 +627,14 @@ async function initialize() {
       greenlog("Writing data", contentType, typeof data)//, finalWrite);
       callback({
         data: finalWrite,
-        mimeType: contentType
+        mimeType: contentType || (url.endsWith('.js') ? 'text/javascript' : null)
       });
       greenlog("Wrote data!");
-    })().catch(greenlog);
+    })().catch(ex => {
+      redlog(ex);
+      problems.report(req.url.replace('tetrio-plus://tetrio-plus/', 'https://tetr.io/'), ex);
+      callback({ error: -2 });
+    });
   });
   protocol.registerFileProtocol('tetrio-plus-internal', (req, callback) => {
     // greenlog("tetrio plus internal request", req.method, req.url);
